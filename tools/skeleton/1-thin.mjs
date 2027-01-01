@@ -1,0 +1,17 @@
+// Step 1: weld and thin every bone, find the joints. Output: a cache of mid-resolution bones in metres (x right on screen, y up, z towards the viewer).
+import { PICK, loadStl, bbox } from './stl.mjs'; import { MeshoptSimplifier as S } from 'meshoptimizer'; import fs from 'fs';
+await S.ready; const out={}; let t0=0,t1=0;
+const skip=/concha|vomer|palatine/;
+for(const [id,n] of PICK){ if(skip.test(n)) continue; const m=loadStl(id); const v=new Float32Array(m.v.length); for(let i=0;i<v.length;i+=3){ v[i]=m.v[i]/1000; v[i+1]=m.v[i+2]/1000; v[i+2]=-m.v[i+1]/1000; }
+  const nt=m.i.length/3; t0+=nt; let tgt=nt; if(/bone$|maxilla|mandible|occipital|frontal/.test(n)&&/frontal|parietal|occipital|temporal|sphenoid|maxilla|zygomatic|nasal|mandible/.test(n)) tgt=Math.min(nt,/maxilla|mandible|temporal|sphenoid|occipital|frontal/.test(n)?9000:5000); else if(/tooth/.test(n)) tgt=260; else if(/vertebra|atlas|axis|sacrum/.test(n)) tgt=/sacrum/.test(n)?5000:3200; else if(/^(left|right) costal/.test(n)) tgt=4200; else if(/costal/.test(n)) tgt=900; else if(/sternum|manubrium|xiphoid/.test(n)) tgt=2400; else if(/ethmoid|lacrimal/.test(n)) tgt=900; else if(/rib/.test(n)) tgt=1800; else if(/scapula|hip/.test(n)) tgt=5000; else if(/femur|tibia|humerus/.test(n)) tgt=4000; else if(/fibula|radius|ulna|clavicle/.test(n)) tgt=2200; else tgt=Math.min(nt,700);
+  let idx=m.i; if(tgt<nt){ const r=S.simplify(m.i,v,3,Math.round(tgt)*3,.02,['Prune']); idx=r[0]; }
+  // drop unused vertices
+  const map=new Int32Array(v.length/3).fill(-1), V=[], I=new Uint32Array(idx.length); let c=0; for(let i=0;i<idx.length;i++){ let q=map[idx[i]]; if(q<0){ q=map[idx[i]]=c++; V.push(v[idx[i]*3],v[idx[i]*3+1],v[idx[i]*3+2]); } I[i]=q; } t1+=idx.length/3; out[n]={ v:V.map(x=>+x.toFixed(5)), i:Array.from(I) }; }
+console.log('tris',t0,'->',t1); fs.writeFileSync('work/bones/mid.json',JSON.stringify(out)); console.log((fs.statSync('work/bones/mid.json').size/1e6).toFixed(1),'MB',Object.keys(out).length,'bones');
+const V=n=>out[n].v, mean=(n,f)=>{ const a=V(n); let s=[0,0,0],c=0; for(let i=0;i<a.length;i+=3) if(f(a[i],a[i+1],a[i+2])){ s[0]+=a[i];s[1]+=a[i+1];s[2]+=a[i+2];c++; } return s.map(x=>x/c); };
+const sphere=(n,f)=>{ const a=V(n), P=[]; for(let i=0;i<a.length;i+=3) if(f(a[i],a[i+1],a[i+2])) P.push([a[i],a[i+1],a[i+2]]); let c=[0,1,2].map(k=>P.reduce((s,p)=>s+p[k],0)/P.length), r=.02; for(let it=0;it<300;it++){ let g=[0,0,0],m=0; for(const p of P){ const d=Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]); m+=d/P.length; } r=m; for(const p of P){ const d=Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]); for(let k=0;k<3;k++) g[k]+=(p[k]-c[k])*(1-r/d)/P.length; } for(let k=0;k<3;k++) c[k]+=g[k]; } return [...c.map(x=>+x.toFixed(4)),+r.toFixed(4)]; };
+const J={}; for(const [s,sg] of [['right',-1],['left',1]]){ const fb=bbox(V(s+' femur')), hb=bbox(V(s+' humerus')); 
+  const med=sg<0?Math.max:Math.min; const fx=sg<0?fb[1][0]:fb[0][0], hx=sg<0?hb[1][0]:hb[0][0];
+  J[s+'Hip']=sphere(s+' femur',(x,y,z)=>y>fb[1][1]-.075&&Math.abs(x-fx)<.034); J[s+'Shoulder']=sphere(s+' humerus',(x,y,z)=>y>hb[1][1]-.050&&Math.abs(x-hx)<.034);
+  J[s+'Knee']=mean(s+' femur',(x,y)=>y<fb[0][1]+.040); J[s+'Ankle']=mean(s+' tibia',(x,y)=>y<.080); J[s+'Elbow']=mean(s+' humerus',(x,y)=>y<hb[0][1]+.024); J[s+'Wrist']=mean(s+' radius',(x,y)=>y<.835); }
+for(const k in J) J[k]=J[k].map(x=>+x.toFixed(4)); console.log(J); fs.writeFileSync('work/bones/joints.json',JSON.stringify(J));

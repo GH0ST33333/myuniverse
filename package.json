@@ -1,0 +1,25 @@
+{
+  "name": "myuniverse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "For Ankita. A little world you can scroll through.",
+  "type": "module",
+  "scripts": {
+    "start": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "make:skeleton": "sh tools/skeleton/get.sh && node tools/skeleton/1-thin.mjs && node tools/skeleton/2-pose.mjs && node tools/skeleton/3-pack.mjs",
+    "make:clouds": "sh tools/clouds/make.sh",
+    "make:heart": "node tools/heart/heart.mjs",
+    "make:name": "python3 tools/name/1-ink.py && python3 tools/name/2-stars.py"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/pinyon-script": "6.0.2",
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.3.0",
+    "three-mesh-bvh": "0.10.1"
+  }
+}

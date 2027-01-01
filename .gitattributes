@@ -1,0 +1,5 @@
+*.webp binary
+*.woff2 binary
+assets/universe.js -diff linguist-generated
+src/*-data.js -diff linguist-generated
+package-lock.json -diff linguist-generated
