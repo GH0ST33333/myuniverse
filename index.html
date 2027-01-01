@@ -58,7 +58,16 @@ button:focus-visible,a:focus-visible{outline:2px solid #FFC9E2;outline-offset:6p
 .words h3{font-size:29px}
 .cell:nth-child(even) .words{padding:0 19% 0 0}
 .ever{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);column-gap:7vw;align-items:center}
+/* a YouTube or Spotify player, when song.js has a link: YouTube asks for at least 200 by 200 */
+.tune-card{position:absolute;right:20px;top:calc(100vh - 220px);width:320px;height:200px;border-radius:14px;overflow:hidden;background:#12061F;box-shadow:0 14px 44px rgba(4,2,10,.6)}
+.tune-card.spotify{top:calc(100vh - 172px);height:152px}
+.tune-card iframe{display:block;width:100%;height:100%;border:0}
+.tune-card p{margin:0;padding:22px;font-size:17px;line-height:1.45}
 @media (max-width:899px){
+.tune-card,.tune-card.spotify{left:12px;right:70px;top:12px;width:auto}
+.tune-card.spotify{height:80px}
+[data-player=youtube] .title,[data-player=youtube] .cap{top:226px}
+[data-player=spotify] .title,[data-player=spotify] .cap{top:106px}
 .title{left:20px;right:20px;top:58px;width:auto;text-align:center}
 .beat{padding-top:60px}
 .cap{top:64px;margin:0 20px;width:auto;text-align:center}
@@ -232,9 +241,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #FFC9E2;outline-offset:6p
 <button type="button" class="pill" data-do="year" style="min-height: 48px; margin-top: 20px; padding: 0 24px; border: 1px solid rgba(255, 235, 245, .75); border-radius: 24px; font-size: 18px; transition: background .25s ease">Touch the sky. It lights up for you.</button>
 </div>
 </section>
-<footer style="position: relative; padding: 24px 24px 28px; background: #05020B; text-align: center"><p style="margin: 0 auto; max-width: 60em; font-size: 14px; line-height: 1.5; color: #B79BC4">His bones are real anatomy: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" style="color: inherit">BodyParts3D</a>, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/" style="color: inherit">CC Attribution 4.0 International</a>. I sat him down and planted him. The piano is Alexander Holm’s Salamander Grand, CC Attribution 3.0, playing a tune written for this page.</p></footer>
+<footer style="position: relative; padding: 24px 24px 28px; background: #05020B; text-align: center"><p style="margin: 0 auto; max-width: 60em; font-size: 14px; line-height: 1.5; color: #B79BC4">His bones are real anatomy: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" style="color: inherit">BodyParts3D</a>, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/" style="color: inherit">CC Attribution 4.0 International</a>. I sat him down and planted him.<span data-ref="piano"> The piano is Alexander Holm’s Salamander Grand, CC Attribution 3.0, playing a tune written for this page.</span></p></footer>
 </div>
 
+<script src="song.js"></script>
 <script src="assets/universe.js"></script>
 <script>
 (() => {
@@ -242,8 +252,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #FFC9E2;outline-offset:6p
   let world = null;
   // where 3D can't run, the same story is told in pictures
   const flat = () => { document.documentElement.classList.add('no3d'); ref('canvas').style.display = 'none'; ref('title').style.opacity = '1'; all('[data-cap]').forEach((c) => { c.style.opacity = '1'; }); };
-  // the music: to use your own song, replace assets/music/song.mp3
-  if (window.AnkitaGarden) AnkitaGarden.music({ button: ref('tune'), song: 'assets/music/song.mp3', top: ref('title') });
+  // the music: a link in song.js, or else the file assets/music/song.mp3
+  if (window.AnkitaGarden) {
+    AnkitaGarden.music({ button: ref('tune'), link: window.SONG, song: 'assets/music/song.mp3', top: ref('title'), page: ref('root') });
+    if (AnkitaGarden.playerFor(window.SONG)) ref('piano').remove();
+  }
   try {
     if (!window.AnkitaGarden || !AnkitaGarden.supported()) flat();
     else world = AnkitaGarden.mount({

@@ -14,15 +14,23 @@ Her name written in stars is drawn from data, not text. To change it, edit `tool
 
 ## Use your own song
 
-Replace `assets/music/song.mp3` with any MP3 and keep the name. That's all. Then delete the sentence about the piano from the credit line at the bottom of `index.html`, because it's only about the tune that's there now.
+There are two ways.
 
-The music starts when the button at the top right is pressed, never by itself: browsers don't allow that. If you put the page online, choose a song you're allowed to share.
+**A YouTube or Spotify link.** Open `song.js`, paste the link between the quotes and save. When the music button is pressed, a small YouTube or Spotify player opens in the corner. Good to know:
 
-No music? Delete the line with `class="tune"` in `index.html`.
+- It works once the page is online, or with `npm start`. YouTube won't play in a page opened straight from a folder.
+- YouTube wants its player to stay in sight, so it can't be hidden. It may show ads, and some videos can't be played outside YouTube.
+- Spotify plays a short preview to anyone who isn't signed in to Spotify in that browser.
+- On a phone you may have to press play once more inside the player.
+- Use the full link. Short `spotify.link` ones don't work.
+
+**An MP3.** Leave `song.js` empty and replace `assets/music/song.mp3` with your own file, keeping the name. This is the smoothest: no player, no ads, no sign-in. Then delete the sentence about the piano from the credit line at the bottom of `index.html`, because it's only about the tune that's there now. If the page goes online, use a song you're allowed to share.
+
+The music never starts by itself: browsers don't allow that. No music at all? Delete the line with `class="tune"` in `index.html`.
 
 ## Put it online
 
-Upload `index.html` and the `assets` folder to any static host. This repo is private, but a hosted page isn't: anyone who has its link can open it.
+Upload `index.html`, `song.js` and the `assets` folder to any static host. This repo is private, but a hosted page isn't: anyone who has its link can open it.
 
 ## Change the 3D
 
