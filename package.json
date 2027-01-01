@@ -10,7 +10,8 @@
     "make:skeleton": "sh tools/skeleton/get.sh && node tools/skeleton/1-thin.mjs && node tools/skeleton/2-pose.mjs && node tools/skeleton/3-pack.mjs",
     "make:clouds": "sh tools/clouds/make.sh",
     "make:heart": "node tools/heart/heart.mjs",
-    "make:name": "python3 tools/name/1-ink.py && python3 tools/name/2-stars.py"
+    "make:name": "python3 tools/name/1-ink.py && python3 tools/name/2-stars.py",
+    "make:music": "sh tools/music/make.sh"
   },
   "dependencies": {
     "fflate": "0.8.4",

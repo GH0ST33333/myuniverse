@@ -28,7 +28,7 @@ const COMP = HEAD + NOISE + /* glsl */`
 in vec2 vUv; layout(location=0) out vec4 o; uniform sampler2D t,b; uniform float uBloom,uExp,uTime,uGrain;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 void main(){
-  vec3 c=texture(t,vUv).rgb; vec3 bl=texture(b,vUv).rgb; c=c+bl*uBloom;
+  vec3 c=min(texture(t,vUv).rgb,vec3(400.)); vec3 bl=texture(b,vUv).rgb; c=c+bl*uBloom;
   c*=uExp;
   float l=max(c.r,max(c.g,c.b)); vec3 a=aces(c), hue=c/max(l,1e-4)*aces(vec3(l));
   c=mix(a,hue,.38);

@@ -2,4 +2,5 @@
 import { supported, mount as begin } from './main.js';
 import clouds from '../assets/clouds.webp';
 export { supported };
+export { music } from './music.js';
 export const mount = (o) => begin({ clouds, ...o });
